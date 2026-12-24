@@ -1,9 +1,15 @@
-# XFiles download page
+# XFiles Android 17 reconstructed source
 
-This is a minimal static download website. Upload `index.html` and `XFiles-3.2-Android-download.apk` together to the root of a GitHub repository, then enable GitHub Pages from `main` → `/(root)`.
+This is a reconstructed Android Studio project based on the HTML/JavaScript assets found inside the supplied `XFiles-3.2-Android-download.apk`. It sets `compileSdk 37` and `targetSdk 37` (Android 17 / API 37).
 
-The download button uses a relative link to `./XFiles-3.2-Android-download.apk`, so the APK filename and folder placement must stay exactly as shown.
+## Build
+1. Open this folder in Android Studio with Android 17 (API 37) SDK installed.
+2. Let Gradle sync. Use Android Gradle Plugin 8.9.0 or newer compatible with your installed Android Studio.
+3. Build > Build APK(s).
 
-`logo.png` is optional; the page hides the logo if the image is not uploaded. To show it, upload the supplied `logo.png` alongside the other files.
-
-The APK is the original APK supplied for this project, copied without rebuilding or changing its signature. The page fixes the website download link; it cannot repair an APK installation/signature/compatibility problem.
+## Important limitations
+- This is a reconstruction, not the original Android source project. The original APK's native Java/Kotlin source and signing key were not supplied.
+- The APK's `org.js` script reference was not present in the archive; a small placeholder overview script is included so the HTML does not fail on that missing file.
+- The bridge stores files in the app-specific `Android/data/.../files/XFiles` directory. Export/import/picker functions are placeholders, and file sharing/opening may need Android-version-specific URI/FileProvider work before release.
+- `minSdk 23` is a reconstruction choice, not confirmed from the original manifest.
+- This project has not been compiled or tested on a physical Android 17 device in this environment. Do not distribute it as a verified release until it builds and is tested.
