@@ -108,9 +108,26 @@ $('clearHistory').onclick=()=>{if(confirm('Clear local browsing history?')){hist
 $('rememberHistory').checked=localStorage.xf32_remember!=='false';$('rememberHistory').onchange=e=>{localStorage.xf32_remember=e.target.checked;if(!e.target.checked){hist=[];save('xf32_history',hist);renderBrowser()}};
 $('confirmExternal').checked=localStorage.xf32_confirm!=='false';$('confirmExternal').onchange=e=>localStorage.xf32_confirm=e.target.checked;
 $('allowUnverified').checked=localStorage.xf32_unverified==='true';$('allowUnverified').onchange=e=>{localStorage.xf32_unverified=e.target.checked;say('Website preference saved; Android system security is unchanged')};
-$('reduceMotion').checked=localStorage.xf32_motion==='true';$('reduceMotion').onchange=e=>{localStorage.xf32_motion=e.target.checked;document.documentElement.style.setProperty('--ease',e.target.checked?'linear':'cubic-bezier(.2,.8,.2,1)')};
+$('reduceMotion').checked=localStorage.xf32_motion==='true';
+document.documentElement.style.setProperty('--ease',$('reduceMotion').checked?'linear':'cubic-bezier(.2,.8,.2,1)');
+$('reduceMotion').onchange=e=>{localStorage.xf32_motion=e.target.checked;document.documentElement.style.setProperty('--ease',e.target.checked?'linear':'cubic-bezier(.2,.8,.2,1)')};
 renderBrowser();
-$('filePick').onchange=e=>{const box=$('fileList');box.textContent='';[...e.target.files].forEach(f=>{const d=document.createElement('div');d.className='listitem';const span=document.createElement('span');span.textContent=f.name+' · '+(f.size/1024).toFixed(1)+' KB · '+(f.type||'unknown type')+' · '+new Date(f.lastModified).toLocaleString();const b=document.createElement('button');b.textContent='Download copy';b.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};d.append(span,b);box.append(d);if(f.type.startsWith('text/')||/\.(txt|json|js|md|xml|csv)$/i.test(f.name)){const p=document.createElement('details'),sum=document.createElement('summary'),pre=document.createElement('pre');sum.textContent='Preview '+f.name;f.text().then(t=>pre.textContent=t.slice(0,10000));p.append(sum,pre);box.append(p)}})});
+$('filePick').onchange=e=>{
+ const box=$('fileList');box.textContent='';
+ [...e.target.files].forEach(f=>{
+  const d=document.createElement('div');d.className='listitem';
+  const span=document.createElement('span');
+  span.textContent=f.name+' · '+(f.size/1024).toFixed(1)+' KB · '+(f.type||'unknown type')+' · '+new Date(f.lastModified).toLocaleString();
+  const b=document.createElement('button');b.textContent='Download copy';
+  b.onclick=()=>{const a=document.createElement('a');const u=URL.createObjectURL(f);a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)};
+  d.append(span,b);box.append(d);
+  if(f.type.startsWith('text/')||/\\.(txt|json|js|md|xml|csv|html|css)$/i.test(f.name)){
+   const details=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');
+   summary.textContent='Preview '+f.name;details.append(summary,pre);box.append(details);
+   f.text().then(t=>pre.textContent=t.slice(0,10000)).catch(()=>pre.textContent='Preview unavailable.');
+  }
+ });
+};
 $('clearFiles').onclick=()=>{$('filePick').value='';$('fileList').textContent=''};
 let labFrame=null;$('runScript').onclick=()=>{if(labFrame)labFrame.remove();$('output').textContent='';const code=$('scriptCode').value.replace(/<\/script/gi,'<\\/script');const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.style.cssText='position:absolute;width:1px;height:1px;opacity:0;pointer-events:none';f.srcdoc=`<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; connect-src 'none'; img-src data:"><script>const send=(...a)=>parent.postMessage({xf32:true,t:a.map(x=>{try{return typeof x==='string'?x:JSON.stringify(x)}catch{return String(x)}}).join(' ')},'*');console.log=send;console.warn=(...a)=>send('WARN',...a);console.error=(...a)=>send('ERROR',...a);onerror=m=>send('ERROR',m);try{(function(){${code}\\n})();}catch(e){send('EXCEPTION',e.stack||e)}<\\/script>`;labFrame=f;document.body.append(f);$('output').textContent='Sandbox started.'};
 addEventListener('message',e=>{if(e.source===labFrame?.contentWindow&&e.data?.xf32)$('output').textContent+=e.data.t+'\\n'});
